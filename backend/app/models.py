@@ -16,6 +16,13 @@ TIPOS_CARGO = ("administracion", "extraordinaria", "multa", "interes_mora", "par
 TIPOS_SOLICITUD = ("dano_locativo", "reserva_zona_comun", "certificado", "queja",
                    "derecho_peticion", "solicitud_documentos", "consulta", "otro")
 ESTADOS_SOLICITUD = ("radicada", "en_tramite", "respondida", "cerrada")
+ESTADOS_ATENDIDA = ("respondida", "cerrada")
+PRIORIDADES = ("baja", "normal", "alta")
+CANALES_SOLICITUD = ("portal", "porteria", "whatsapp", "correo", "llamada", "presencial")
+LUGARES_SOLICITUD = ("apartamento", "torre_comun", "zona_comun", "parqueadero", "fachada_cubierta", "otro")
+CATEGORIAS_SOLICITUD = ("agua_humedad", "electrico", "ascensor", "puertas_citofonia", "seguridad",
+                        "aseo", "ruido", "mascotas", "convivencia", "administrativo", "otro")
+MOTIVOS_CALIFICACION = ("rapida", "lenta", "bien_resuelta", "mal_resuelta", "buena_atencion", "mala_atencion")
 
 
 def ahora() -> datetime:
@@ -119,8 +126,25 @@ class Solicitud(Base):
     # Para reservas de zonas comunes
     zona_comun: Mapped[str | None] = mapped_column(String(80))
     fecha_reserva: Mapped[date | None] = mapped_column(Date)
+    # Gestión (ideas tomadas del modelo Ticket de open-condo-software/condo, licencia MIT).
+    # Todas son opcionales: una base existente se actualiza sola y las filas viejas quedan en NULL.
+    prioridad: Mapped[str | None] = mapped_column(String(10), default="normal")
+    es_emergencia: Mapped[bool | None] = mapped_column(Boolean, default=False)
+    es_garantia: Mapped[bool | None] = mapped_column(Boolean, default=False)   # postventa de la constructora
+    canal: Mapped[str | None] = mapped_column(String(20), default="portal")
+    lugar: Mapped[str | None] = mapped_column(String(30))
+    categoria: Mapped[str | None] = mapped_column(String(30))
+    responsable_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+    ejecutor: Mapped[str | None] = mapped_column(String(120))                  # todero, contratista o proveedor
+    reaperturas: Mapped[int | None] = mapped_column(Integer, default=0)
+    cerrada_fuera_plazo: Mapped[bool | None] = mapped_column(Boolean)
+    calificacion: Mapped[int | None] = mapped_column(Integer)                   # 1 a 5 estrellas
+    calificacion_motivos: Mapped[str | None] = mapped_column(String(200))       # separados por coma
+    calificacion_comentario: Mapped[str | None] = mapped_column(Text)
+    calificacion_fecha: Mapped[datetime | None] = mapped_column(DateTime)
 
-    usuario: Mapped[Usuario] = relationship()
+    usuario: Mapped[Usuario] = relationship(foreign_keys=[usuario_id])
+    responsable: Mapped[Usuario | None] = relationship(foreign_keys=[responsable_id])
     unidad: Mapped[Unidad | None] = relationship()
     mensajes: Mapped[list["MensajeSolicitud"]] = relationship(
         back_populates="solicitud", order_by="MensajeSolicitud.fecha", cascade="all, delete-orphan")
@@ -135,6 +159,7 @@ class MensajeSolicitud(Base):
     texto: Mapped[str] = mapped_column(Text)
     estado_nuevo: Mapped[str | None] = mapped_column(String(20))
     fecha: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+    interna: Mapped[bool | None] = mapped_column(Boolean, default=False)  # nota que solo ve la administración
 
     solicitud: Mapped[Solicitud] = relationship(back_populates="mensajes")
     usuario: Mapped[Usuario] = relationship()

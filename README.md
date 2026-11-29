@@ -78,6 +78,7 @@ La documentación interactiva de la API queda en http://localhost:8000/docs
 - Paz y salvo en PDF, que solo se habilita cuando el saldo es cero.
 - Solicitudes con número de radicado, fecha límite en **días hábiles colombianos** (calcula los festivos de la Ley Emiliani para cualquier año), semáforo de vencimiento, conversación con la administración, adjuntos y constancia de radicación en PDF.
 - Tipos: daño locativo, reserva de zona común (con validación de cruces de fecha), certificado, queja, derecho de petición (15 días hábiles, Ley 1755/2015), solicitud de documentos, consulta.
+- Gestión de solicitudes: responsable de la administración y ejecutor (todero o contratista), prioridad, emergencias con aviso inmediato, garantía de la constructora, categoría y lugar del daño, canal de llegada (portería, WhatsApp, llamada…), notas internas que el residente no ve, reapertura por el residente dentro de los 30 días siguientes y calificación de 1 a 5 estrellas al cierre. Exportación a Excel con filtros.
 - Repositorio de documentos: actas, presupuesto, estados financieros, reglamento, circulares.
 - **Transparencia presupuestal:** presupuesto aprobado por rubro frente a lo pagado, con el gasto que debería llevarse a la fecha y alertas de sobreejecución.
 - Notificaciones en el portal (y por correo si se configura SMTP).
@@ -91,7 +92,7 @@ La documentación interactiva de la API queda en http://localhost:8000/docs
 - **Manual de convivencia** visible en el portal, con la versión vigente y las anteriores. Se publica desde Documentos con la categoría "Manual de convivencia".
 
 **Para la administración**
-- Tablero: cartera vencida por edades, recaudo del mes, solicitudes abiertas y vencidas, porcentaje de respuestas a tiempo, mayores deudores.
+- Tablero: cartera vencida por edades, recaudo del mes, solicitudes abiertas y vencidas, porcentaje de respuestas a tiempo, tiempo promedio de atención, satisfacción de los residentes, reaperturas, solicitudes sin responsable, emergencias abiertas y mayores deudores.
 - Cartera por unidad con filtros y exportación a Excel (CSV).
 - Facturación mensual automática: cuota = presupuesto mensual × coeficiente de copropiedad (art. 29 Ley 675). No duplica si se ejecuta dos veces.
 - Liquidación de intereses de mora sobre el capital vencido, con **bloqueo si la tasa supera el tope legal** configurado (art. 30 Ley 675: 1,5 veces el interés bancario corriente).
