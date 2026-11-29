@@ -21,6 +21,19 @@ CATEGORIAS = ("manual_convivencia", "acta_asamblea", "acta_consejo", "presupuest
 
 gestion = requiere_rol(*models.ROLES_GESTION)
 
+# Portería solo necesita las normas del conjunto y las circulares; no actas, contratos ni finanzas
+CATEGORIAS_PORTERIA = ("manual_convivencia", "reglamento", "circular")
+
+
+def _puede_ver_documento(u: models.Usuario, d: models.Documento) -> bool:
+    return u.rol != "porteria" or d.categoria in CATEGORIAS_PORTERIA
+
+
+def _sin_porteria(u: models.Usuario = Depends(usuario_actual)) -> models.Usuario:
+    if u.rol == "porteria":
+        raise HTTPException(403, "Portería no tiene acceso a la información financiera del conjunto")
+    return u
+
 
 @router.get("/documentos")
 def listar_documentos(categoria: str | None = None, u: models.Usuario = Depends(usuario_actual),
@@ -28,6 +41,8 @@ def listar_documentos(categoria: str | None = None, u: models.Usuario = Depends(
     stmt = select(models.Documento).order_by(models.Documento.publicado.desc())
     if categoria:
         stmt = stmt.where(models.Documento.categoria == categoria)
+    if u.rol == "porteria":
+        stmt = stmt.where(models.Documento.categoria.in_(CATEGORIAS_PORTERIA))
     return [{"id": d.id, "titulo": d.titulo, "categoria": d.categoria, "descripcion": d.descripcion,
              "nombre_archivo": d.nombre_original, "publicado": d.publicado} for d in db.scalars(stmt)]
 
@@ -48,7 +63,7 @@ def manual(u: models.Usuario = Depends(usuario_actual), db: Session = Depends(ge
 def ver_en_linea(did: int, u: models.Usuario = Depends(usuario_actual), db: Session = Depends(get_db)):
     """Igual que descargar, pero para mostrarlo dentro de la página (PDF en línea)."""
     d = db.get(models.Documento, did)
-    if not d:
+    if not d or not _puede_ver_documento(u, d):
         raise HTTPException(404, "Documento no encontrado")
     return FileResponse(ruta_absoluta(d.ruta), filename=d.nombre_original, content_disposition_type="inline")
 
@@ -83,7 +98,7 @@ async def publicar(request: Request, titulo: str = Form(...), categoria: str = F
 @router.get("/documentos/{did}/archivo")
 def descargar(did: int, u: models.Usuario = Depends(usuario_actual), db: Session = Depends(get_db)):
     d = db.get(models.Documento, did)
-    if not d:
+    if not d or not _puede_ver_documento(u, d):
         raise HTTPException(404, "Documento no encontrado")
     return FileResponse(ruta_absoluta(d.ruta), filename=d.nombre_original)
 
@@ -119,7 +134,7 @@ class GastoIn(BaseModel):
 
 
 @router.get("/presupuesto")
-def ejecucion(vigencia: int | None = None, u: models.Usuario = Depends(usuario_actual),
+def ejecucion(vigencia: int | None = None, u: models.Usuario = Depends(_sin_porteria),
               db: Session = Depends(get_db)):
     vigencia = vigencia or date.today().year
     rubros = db.scalars(select(models.RubroPresupuesto).where(models.RubroPresupuesto.vigencia == vigencia)
@@ -146,7 +161,7 @@ def ejecucion(vigencia: int | None = None, u: models.Usuario = Depends(usuario_a
 
 
 @router.get("/presupuesto/rubros/{rid}/gastos")
-def gastos_rubro(rid: int, u: models.Usuario = Depends(usuario_actual), db: Session = Depends(get_db)):
+def gastos_rubro(rid: int, u: models.Usuario = Depends(_sin_porteria), db: Session = Depends(get_db)):
     r = db.get(models.RubroPresupuesto, rid)
     if not r:
         raise HTTPException(404, "Rubro no encontrado")

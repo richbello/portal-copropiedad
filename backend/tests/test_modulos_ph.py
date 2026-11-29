@@ -254,3 +254,14 @@ def test_wompi_checkout_y_webhook(c, monkeypatch):
     assert estado["estado"] == "APPROVED" and estado["aplicado"] and estado["medio"] == "PSE"
     assert Decimal(str(c.get(f"/api/unidades/{unidad}/estado-cuenta", headers=p).json()["saldo"])) == saldo - 20000
     assert len(c.get("/api/pagos-en-linea", headers=h(c, "admin@conjunto.co")).json()) >= 2
+
+
+def test_porteria_no_ve_finanzas_ni_actas(c):
+    port, a = h(c, "porteria@conjunto.co"), h(c, "admin@conjunto.co")
+    docs = c.get("/api/documentos", headers=port).json()
+    assert docs and all(d["categoria"] in ("manual_convivencia", "reglamento", "circular") for d in docs)
+    privado = next(d for d in c.get("/api/documentos", headers=a).json()
+                   if d["categoria"] not in ("manual_convivencia", "reglamento", "circular"))
+    assert c.get(f"/api/documentos/{privado['id']}/archivo", headers=port).status_code == 404
+    assert c.get("/api/presupuesto", headers=port).status_code == 403
+    assert c.get("/api/presupuesto", headers=h(c, "propietario@conjunto.co")).status_code == 200
