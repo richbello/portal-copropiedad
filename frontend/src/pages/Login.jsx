@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api'
+import { Credito } from '../credito'
 import { URL_VERDE360, vieneDeVerde360 } from '../verde360'
 
 const DEMO = [['admin@conjunto.co', 'Administración'], ['propietario@conjunto.co', 'Propietario'], ['porteria@conjunto.co', 'Portería']]
@@ -57,6 +58,7 @@ export default function Login({ onIngreso, conjunto, onLicencia, usuariosDemo })
           </div>}
           {onLicencia && <p className="peq suave" style={{ margin: 0 }}>¿Le enviamos una licencia de prueba? <button type="button" className="texto" onClick={onLicencia}>Ingresar con el código</button></p>}
           <p className="peq suave red-verde">Parte de la red <a href={URL_VERDE360} target="_blank" rel="noopener">Verde360 · Ciudad Verde</a></p>
+          <Credito />
         </form>
       </section>
     </div>

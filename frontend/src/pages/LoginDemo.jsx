@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../api'
+import { Credito } from '../credito'
 import { diasRestantes, enlaceWhatsApp, fechaCorta, guardarLicencia, leerCodigo, licenciaDelEnlace, licenciaGuardada } from '../licencia'
 
 // Ingreso del portal de demostración: con un código de licencia de prueba, como administración o como propietario.
@@ -68,6 +69,7 @@ export default function LoginDemo({ onIngreso, salud, conjunto, onUsuarioClave }
             {onUsuarioClave && <><button type="button" className="texto" onClick={onUsuarioClave}>Ingresar con usuario y clave</button> · </>}
             ¿No tiene código? <a href={enlaceWhatsApp(whatsapp, 'Hola, administro un conjunto y quiero una licencia de prueba del portal de copropiedad de Verde360.')} target="_blank" rel="noopener">Pídalo por WhatsApp</a>
           </p>
+          <Credito />
         </div>
       </section>
     </div>
