@@ -34,6 +34,10 @@ El repositorio incluye `render.yaml`, que crea el portal, la base PostgreSQL y u
 
 4. Para publicar cambios: `.\portal.ps1 publicar "qué cambió"`. Corre las pruebas, sube el código a GitHub y Render redespliega solo.
 
+### Portal de demostración (datos ficticios)
+
+Para mostrar el portal a otros conjuntos sin exponer los datos reales, `render-demo.yaml` crea un segundo servicio, separado: **New → Blueprint**, repo `richbello/portal-copropiedad`, **Blueprint Path** `render-demo.yaml`, **Apply**. Queda con los usuarios de prueba (clave `Demo2026*`), la pasarela de pagos simulada y SQLite dentro del contenedor: cada reinicio vuelve a los datos de ejemplo. Usa el plan gratuito de Render. La entrada con usuario y clave de prueba solo se habilita con `MODO_DEMO=1` y `DEMO_CON_CLAVE=1`; el portal real nunca la tiene.
+
 La carpeta `docs/` es la página de presentación que publica GitHub Pages en https://richbello.github.io/portal-copropiedad/.
 
 ## Arrancar manualmente

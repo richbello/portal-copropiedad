@@ -37,6 +37,9 @@ CORS_ORIGINS = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
 
 # Servidor de demostración: datos ficticios y acceso solo con licencia de prueba
 MODO_DEMO = os.getenv("MODO_DEMO", "").lower() in ("1", "true", "si", "sí")
+# En el portal de demostración, permite además entrar con los usuarios de prueba y su clave (Demo2026*).
+# Solo tiene efecto con MODO_DEMO: en un portal con datos reales nunca abre esos usuarios.
+DEMO_CON_CLAVE = MODO_DEMO and os.getenv("DEMO_CON_CLAVE", "").lower() in ("1", "true", "si", "sí")
 CLAVE_MAESTRA = os.getenv("CLAVE_MAESTRA", "")  # para generar licencias desde /licencias
 # Licencias de prueba también en un portal real (p. ej. Avellana mientras no tenga datos reales).
 # Ahí la licencia es de SOLO CONSULTA: no puede crear, cambiar ni borrar nada.
