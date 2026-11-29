@@ -464,3 +464,14 @@ form.modo-interno { border: 1px dashed var(--ocre); }
 .estrellas > * { color: var(--linea); background: none; border: none; padding: 0 2px; min-height: 0; }
 .estrellas .llena { color: var(--ocre); }
 .estrellas button { cursor: pointer; }
+
+/* Modo oscuro: la regla general de botones pone el texto oscuro (para botones verdes rellenos).
+   Las pestañas, los chips y las estrellas no tienen fondo verde, así que recuperan su color. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pestanas button:not(.secundario):not(.texto) { color: var(--tinta-suave); }
+  :root:not([data-theme="light"]) .pestanas button.activa:not(.secundario):not(.texto) { color: var(--verde); }
+  :root:not([data-theme="light"]) button.chip:not(.secundario):not(.texto) { color: var(--tinta); }
+  :root:not([data-theme="light"]) button.chip.activo:not(.secundario):not(.texto) { color: var(--verde); }
+  :root:not([data-theme="light"]) .estrellas button:not(.secundario):not(.texto) { color: var(--linea); }
+  :root:not([data-theme="light"]) .estrellas button.llena:not(.secundario):not(.texto) { color: var(--ocre); }
+}
