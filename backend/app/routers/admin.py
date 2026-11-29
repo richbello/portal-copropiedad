@@ -16,6 +16,7 @@ from .. import licencias, models
 from ..config import PERMITIR_LICENCIAS
 from ..cartera import estado_cuenta, liquidar_intereses, resumen_cartera
 from ..db import get_db
+from ..fechas import dias_habiles_entre
 from ..notificaciones import notificar
 from ..security import auditar, hash_password, requiere_rol
 
@@ -482,6 +483,13 @@ def dashboard(u: models.Usuario = Depends(lectura), db: Session = Depends(get_db
     por_tipo: dict[str, int] = {}
     for s in sol:
         por_tipo[s.tipo] = por_tipo.get(s.tipo, 0) + 1
+    por_categoria: dict[str, int] = {}
+    for s in abiertas:
+        clave = s.categoria or "sin_clasificar"
+        por_categoria[clave] = por_categoria.get(clave, 0) + 1
+    dias_atencion = [dias_habiles_entre(s.fecha_radicado.date(), s.fecha_cierre.date()) for s in cerradas]
+    calificadas = [s.calificacion for s in sol if s.calificacion]
+    emergencias_abiertas = [s for s in abiertas if s.es_emergencia]
     vencido_total = sum(v for k, v in rc["totales"].items() if k not in ("al_dia", "saldo"))
     return {
         "cartera": {"saldo_total": rc["totales"].get("saldo", 0), "vencido_total": vencido_total,
@@ -492,6 +500,16 @@ def dashboard(u: models.Usuario = Depends(lectura), db: Session = Depends(get_db
         "solicitudes": {"total": len(sol), "abiertas": len(abiertas), "vencidas": len(vencidas),
                         "cumplimiento_pct": round(len(a_tiempo) / len(cerradas) * 100, 1) if cerradas else None,
                         "por_tipo": por_tipo,
+                        "por_categoria_abiertas": por_categoria,
+                        "dias_promedio_atencion": round(sum(dias_atencion) / len(dias_atencion), 1)
+                        if dias_atencion else None,
+                        "satisfaccion_promedio": round(sum(calificadas) / len(calificadas), 1) if calificadas else None,
+                        "calificadas": len(calificadas),
+                        "reabiertas": sum(1 for s in sol if (s.reaperturas or 0) > 0),
+                        "sin_responsable": sum(1 for s in abiertas if s.responsable_id is None),
+                        "emergencias_abiertas": [{"id": s.id, "radicado": s.radicado, "asunto": s.asunto,
+                                                  "unidad": s.unidad.etiqueta if s.unidad else None}
+                                                 for s in emergencias_abiertas],
                         "vencidas_detalle": [{"id": s.id, "radicado": s.radicado, "asunto": s.asunto,
                                               "fecha_limite": s.fecha_limite} for s in vencidas[:10]]},
         "usuarios": {"total": db.scalar(select(func.count()).select_from(models.Usuario)),

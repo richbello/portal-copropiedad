@@ -86,8 +86,18 @@ function Compilar {
     Ok 'Frontend compilado en frontend\dist'
 }
 
+# Hay que compilar si no existe frontend\dist o si algún archivo de las pantallas cambió después
+function FrontDesactualizado {
+    $indice = Join-Path $Front 'dist\index.html'
+    if (-not (Test-Path $indice)) { return $true }
+    $compilado = (Get-Item $indice).LastWriteTime
+    $cambios = @(Get-ChildItem (Join-Path $Front 'src'), (Join-Path $Front 'index.html') -Recurse -File -ErrorAction SilentlyContinue |
+        Where-Object { $_.LastWriteTime -gt $compilado })
+    return $cambios.Count -gt 0
+}
+
 function Iniciar {
-    if (-not (Test-Path (Join-Path $Front 'dist'))) { Compilar }
+    if (FrontDesactualizado) { Ok 'Las pantallas cambiaron: compilando...'; Compilar }
     if (-not (Test-Path (Join-Path $Back 'copropiedad.db')) -and -not $env:DATABASE_URL) { Demo }
     Ok "Portal en http://localhost:$Puerto   (Ctrl+C para detener)"
     Correr (PyVenv) @('-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', "$Puerto") $Back
@@ -95,7 +105,7 @@ function Iniciar {
 
 function Red {
     # Arranca el portal visible para otros equipos de la misma red WiFi (celular, tablet)
-    if (-not (Test-Path (Join-Path $Front 'dist'))) { Compilar }
+    if (FrontDesactualizado) { Compilar }
     if (-not (Test-Path (Join-Path $Back 'copropiedad.db')) -and -not $env:DATABASE_URL) { Demo }
     $ips = @()
     try {

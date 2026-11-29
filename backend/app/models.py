@@ -8,7 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .db import Base
 
-ROLES = ("propietario", "residente", "administrador", "contador", "consejo", "revisor_fiscal")
+ROLES = ("propietario", "residente", "administrador", "contador", "consejo", "revisor_fiscal", "porteria")
 ROLES_GESTION = ("administrador", "contador")
 ROLES_LECTURA_GLOBAL = ("administrador", "contador", "consejo", "revisor_fiscal")
 
@@ -16,6 +16,13 @@ TIPOS_CARGO = ("administracion", "extraordinaria", "multa", "interes_mora", "par
 TIPOS_SOLICITUD = ("dano_locativo", "reserva_zona_comun", "certificado", "queja",
                    "derecho_peticion", "solicitud_documentos", "consulta", "otro")
 ESTADOS_SOLICITUD = ("radicada", "en_tramite", "respondida", "cerrada")
+ESTADOS_ATENDIDA = ("respondida", "cerrada")
+PRIORIDADES = ("baja", "normal", "alta")
+CANALES_SOLICITUD = ("portal", "porteria", "whatsapp", "correo", "llamada", "presencial")
+LUGARES_SOLICITUD = ("apartamento", "torre_comun", "zona_comun", "parqueadero", "fachada_cubierta", "otro")
+CATEGORIAS_SOLICITUD = ("agua_humedad", "electrico", "ascensor", "puertas_citofonia", "seguridad",
+                        "aseo", "ruido", "mascotas", "convivencia", "administrativo", "otro")
+MOTIVOS_CALIFICACION = ("rapida", "lenta", "bien_resuelta", "mal_resuelta", "buena_atencion", "mala_atencion")
 
 
 def ahora() -> datetime:
@@ -119,8 +126,25 @@ class Solicitud(Base):
     # Para reservas de zonas comunes
     zona_comun: Mapped[str | None] = mapped_column(String(80))
     fecha_reserva: Mapped[date | None] = mapped_column(Date)
+    # Gestión (ideas tomadas del modelo Ticket de open-condo-software/condo, licencia MIT).
+    # Todas son opcionales: una base existente se actualiza sola y las filas viejas quedan en NULL.
+    prioridad: Mapped[str | None] = mapped_column(String(10), default="normal")
+    es_emergencia: Mapped[bool | None] = mapped_column(Boolean, default=False)
+    es_garantia: Mapped[bool | None] = mapped_column(Boolean, default=False)   # postventa de la constructora
+    canal: Mapped[str | None] = mapped_column(String(20), default="portal")
+    lugar: Mapped[str | None] = mapped_column(String(30))
+    categoria: Mapped[str | None] = mapped_column(String(30))
+    responsable_id: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+    ejecutor: Mapped[str | None] = mapped_column(String(120))                  # todero, contratista o proveedor
+    reaperturas: Mapped[int | None] = mapped_column(Integer, default=0)
+    cerrada_fuera_plazo: Mapped[bool | None] = mapped_column(Boolean)
+    calificacion: Mapped[int | None] = mapped_column(Integer)                   # 1 a 5 estrellas
+    calificacion_motivos: Mapped[str | None] = mapped_column(String(200))       # separados por coma
+    calificacion_comentario: Mapped[str | None] = mapped_column(Text)
+    calificacion_fecha: Mapped[datetime | None] = mapped_column(DateTime)
 
-    usuario: Mapped[Usuario] = relationship()
+    usuario: Mapped[Usuario] = relationship(foreign_keys=[usuario_id])
+    responsable: Mapped[Usuario | None] = relationship(foreign_keys=[responsable_id])
     unidad: Mapped[Unidad | None] = relationship()
     mensajes: Mapped[list["MensajeSolicitud"]] = relationship(
         back_populates="solicitud", order_by="MensajeSolicitud.fecha", cascade="all, delete-orphan")
@@ -135,6 +159,7 @@ class MensajeSolicitud(Base):
     texto: Mapped[str] = mapped_column(Text)
     estado_nuevo: Mapped[str | None] = mapped_column(String(20))
     fecha: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+    interna: Mapped[bool | None] = mapped_column(Boolean, default=False)  # nota que solo ve la administración
 
     solicitud: Mapped[Solicitud] = relationship(back_populates="mensajes")
     usuario: Mapped[Usuario] = relationship()
@@ -363,3 +388,152 @@ class AnuncioReporte(Base):
     motivo: Mapped[str] = mapped_column(String(300))
     fecha: Mapped[datetime] = mapped_column(DateTime, default=ahora)
     anuncio: Mapped[Anuncio] = relationship(back_populates="reportes")
+
+
+# ---------------------------------------------------------------------------------------------
+# Portería, comunicados, asambleas y pagos en línea. Todo en tablas nuevas: una base existente
+# se actualiza sola al arrancar.
+# ---------------------------------------------------------------------------------------------
+TIPOS_VISITA = ("visitante", "domicilio", "servicio", "proveedor")
+ESTADOS_VISITA = ("preautorizada", "adentro", "salio", "cancelada")
+
+
+class Visita(Base):
+    """Visitantes, domicilios y técnicos. El residente puede preautorizarlos; portería registra ingreso y salida."""
+    __tablename__ = "visitas"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    unidad_id: Mapped[int] = mapped_column(ForeignKey("unidades.id"), index=True)
+    tipo: Mapped[str] = mapped_column(String(20), default="visitante")
+    nombre: Mapped[str] = mapped_column(String(150))
+    documento: Mapped[str | None] = mapped_column(String(30))
+    placa: Mapped[str | None] = mapped_column(String(10))
+    nota: Mapped[str | None] = mapped_column(String(300))
+    fecha_esperada: Mapped[date | None] = mapped_column(Date, index=True)
+    estado: Mapped[str] = mapped_column(String(20), default="preautorizada", index=True)
+    autorizada_por: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+    registrada_por: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+    ingreso: Mapped[datetime | None] = mapped_column(DateTime)
+    salida: Mapped[datetime | None] = mapped_column(DateTime)
+    creado: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+
+    unidad: Mapped[Unidad] = relationship()
+
+
+class Paquete(Base):
+    __tablename__ = "paquetes"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    unidad_id: Mapped[int] = mapped_column(ForeignKey("unidades.id"), index=True)
+    empresa: Mapped[str | None] = mapped_column(String(80))       # Servientrega, Mercado Libre, Rappi…
+    descripcion: Mapped[str] = mapped_column(String(200))
+    recibido: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+    recibido_por: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+    entregado: Mapped[datetime | None] = mapped_column(DateTime)
+    entregado_a: Mapped[str | None] = mapped_column(String(150))
+    entregado_por: Mapped[int | None] = mapped_column(ForeignKey("usuarios.id"))
+
+    unidad: Mapped[Unidad] = relationship()
+
+
+TIPOS_COMUNICADO = ("circular", "emergencia", "convocatoria", "mantenimiento")
+
+
+class Comunicado(Base):
+    """Circular de la administración para todo el conjunto, una torre o una unidad, con confirmación de lectura."""
+    __tablename__ = "comunicados"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    tipo: Mapped[str] = mapped_column(String(20), default="circular")
+    titulo: Mapped[str] = mapped_column(String(200))
+    cuerpo: Mapped[str] = mapped_column(Text)
+    torre: Mapped[str | None] = mapped_column(String(20))             # NULL = todo el conjunto
+    unidad_id: Mapped[int | None] = mapped_column(ForeignKey("unidades.id"))
+    vigente_hasta: Mapped[date | None] = mapped_column(Date)
+    publicado: Mapped[datetime] = mapped_column(DateTime, default=ahora, index=True)
+    creado_por: Mapped[int] = mapped_column(ForeignKey("usuarios.id"))
+
+    unidad: Mapped["Unidad | None"] = relationship()
+    autor: Mapped[Usuario] = relationship()
+    lecturas: Mapped[list["ComunicadoLectura"]] = relationship(cascade="all, delete-orphan")
+
+
+class ComunicadoLectura(Base):
+    __tablename__ = "comunicado_lecturas"
+    comunicado_id: Mapped[int] = mapped_column(ForeignKey("comunicados.id"), primary_key=True)
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"), primary_key=True)
+    leido: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+
+
+TIPOS_ASAMBLEA = ("ordinaria", "extraordinaria", "segunda_convocatoria")
+ESTADOS_ASAMBLEA = ("convocada", "abierta", "cerrada")
+MAYORIAS = ("simple", "calificada_70")
+
+
+class Asamblea(Base):
+    __tablename__ = "asambleas"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    titulo: Mapped[str] = mapped_column(String(200))
+    tipo: Mapped[str] = mapped_column(String(25), default="ordinaria")
+    fecha: Mapped[datetime] = mapped_column(DateTime)
+    lugar: Mapped[str | None] = mapped_column(String(300))           # salón comunal o enlace de la reunión
+    orden_del_dia: Mapped[str | None] = mapped_column(Text)
+    estado: Mapped[str] = mapped_column(String(15), default="convocada")
+    abierta_en: Mapped[datetime | None] = mapped_column(DateTime)
+    cerrada_en: Mapped[datetime | None] = mapped_column(DateTime)
+    creado_por: Mapped[int] = mapped_column(ForeignKey("usuarios.id"))
+
+    asistencias: Mapped[list["AsambleaAsistencia"]] = relationship(cascade="all, delete-orphan")
+    votaciones: Mapped[list["Votacion"]] = relationship(cascade="all, delete-orphan", order_by="Votacion.id")
+
+
+class AsambleaAsistencia(Base):
+    __tablename__ = "asamblea_asistencias"
+    asamblea_id: Mapped[int] = mapped_column(ForeignKey("asambleas.id"), primary_key=True)
+    unidad_id: Mapped[int] = mapped_column(ForeignKey("unidades.id"), primary_key=True)
+    coeficiente: Mapped[Decimal] = mapped_column(Numeric(8, 5))      # copia al momento de registrarse
+    registrada_por: Mapped[int] = mapped_column(ForeignKey("usuarios.id"))
+    apoderado: Mapped[str | None] = mapped_column(String(150))        # si asiste por poder
+    registrada: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+
+    unidad: Mapped[Unidad] = relationship()
+
+
+class Votacion(Base):
+    __tablename__ = "votaciones"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    asamblea_id: Mapped[int] = mapped_column(ForeignKey("asambleas.id"), index=True)
+    pregunta: Mapped[str] = mapped_column(String(300))
+    opciones: Mapped[str] = mapped_column(String(500), default="Sí,No,Abstención")
+    mayoria: Mapped[str] = mapped_column(String(20), default="simple")
+    estado: Mapped[str] = mapped_column(String(15), default="preparada")   # preparada | abierta | cerrada
+    abierta_en: Mapped[datetime | None] = mapped_column(DateTime)
+    cerrada_en: Mapped[datetime | None] = mapped_column(DateTime)
+
+    votos: Mapped[list["Voto"]] = relationship(cascade="all, delete-orphan")
+
+
+class Voto(Base):
+    __tablename__ = "votos"
+    votacion_id: Mapped[int] = mapped_column(ForeignKey("votaciones.id"), primary_key=True)
+    unidad_id: Mapped[int] = mapped_column(ForeignKey("unidades.id"), primary_key=True)
+    opcion: Mapped[str] = mapped_column(String(80))
+    coeficiente: Mapped[Decimal] = mapped_column(Numeric(8, 5))
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"))
+    fecha: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+
+
+class PagoEnLinea(Base):
+    """Intento de pago por la pasarela. Solo se convierte en Pago cuando la pasarela confirma que fue aprobado."""
+    __tablename__ = "pagos_en_linea"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    referencia: Mapped[str] = mapped_column(String(60), unique=True, index=True)
+    unidad_id: Mapped[int] = mapped_column(ForeignKey("unidades.id"), index=True)
+    usuario_id: Mapped[int] = mapped_column(ForeignKey("usuarios.id"))
+    valor: Mapped[Decimal] = mapped_column(Numeric(14, 2))
+    estado: Mapped[str] = mapped_column(String(15), default="PENDING")  # PENDING APPROVED DECLINED VOIDED ERROR
+    pasarela: Mapped[str] = mapped_column(String(15), default="wompi")  # wompi | simulada
+    transaccion_id: Mapped[str | None] = mapped_column(String(80))
+    medio: Mapped[str | None] = mapped_column(String(30))               # PSE, NEQUI, CARD…
+    pago_id: Mapped[int | None] = mapped_column(ForeignKey("pagos.id"))
+    creado: Mapped[datetime] = mapped_column(DateTime, default=ahora)
+    actualizado: Mapped[datetime | None] = mapped_column(DateTime)
+
+    unidad: Mapped[Unidad] = relationship()

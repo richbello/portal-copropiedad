@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { fecha, hoyLocal, nombrePeriodo, NOMBRES, pesos } from '../api'
 import { Aviso, Encabezado, useDatos } from '../App'
+import { Estrellas } from './SolicitudDetalle'
 
 const EDADES = [['1_30', '1 a 30 días'], ['31_60', '31 a 60'], ['61_90', '61 a 90'], ['mas_90', 'Más de 90']]
 
@@ -16,6 +17,15 @@ export default function AdminTablero() {
   return (
     <>
       <Encabezado titulo="Tablero de la copropiedad" descripcion={`Corte al ${fecha(hoyLocal())}`} />
+
+      {d.solicitudes.emergencias_abiertas?.length > 0 &&
+        <section className="aviso error" style={{ marginBottom: 16 }}>
+          <strong>{d.solicitudes.emergencias_abiertas.length === 1 ? 'Hay 1 emergencia abierta' : `Hay ${d.solicitudes.emergencias_abiertas.length} emergencias abiertas`}</strong>
+          <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+            {d.solicitudes.emergencias_abiertas.map(e => <li key={e.id}>
+              <Link to={`/solicitudes/${e.id}`}>{e.asunto}</Link> <span className="peq suave">{e.radicado}{e.unidad && ` · ${e.unidad}`}</span></li>)}
+          </ul>
+        </section>}
 
       <section className="recibo" style={{ marginBottom: 16 }}>
         <div className="recibo-cuerpo">
@@ -50,6 +60,20 @@ export default function AdminTablero() {
           <div className="detalle">de {d.usuarios.total} usuarios</div></div>
       </div>
 
+      <div className="rejilla rejilla-4" style={{ marginBottom: 16 }}>
+        <div className="panel indicador"><div className="suave">Tiempo promedio de atención</div>
+          <div className="valor">{d.solicitudes.dias_promedio_atencion ?? '—'}</div>
+          <div className="detalle">días hábiles desde el radicado</div></div>
+        <div className="panel indicador"><div className="suave">Satisfacción de los residentes</div>
+          <div className="valor">{d.solicitudes.satisfaccion_promedio ?? '—'}{d.solicitudes.satisfaccion_promedio != null && <span className="peq suave"> / 5</span>}</div>
+          <div className="detalle">{d.solicitudes.satisfaccion_promedio != null && <Estrellas valor={Math.round(d.solicitudes.satisfaccion_promedio)} tam="1rem" />}
+            {' '}{d.solicitudes.calificadas} calificadas</div></div>
+        <div className="panel indicador"><div className="suave">Reabiertas</div><div className="valor">{d.solicitudes.reabiertas}</div>
+          <div className="detalle">El residente dijo que no quedaron resueltas</div></div>
+        <div className="panel indicador"><div className="suave">Abiertas sin responsable</div><div className="valor">{d.solicitudes.sin_responsable}</div>
+          <div className="detalle"><Link to="/solicitudes">Asignar desde solicitudes</Link></div></div>
+      </div>
+
       <div className="rejilla rejilla-2">
         <section className="panel">
           <h2>Solicitudes vencidas</h2>
@@ -70,6 +94,13 @@ export default function AdminTablero() {
           <div className="fila peq">
             {Object.entries(d.solicitudes.por_tipo).map(([k, v]) => <span key={k} className="estado cerrada">{NOMBRES.tipos[k]}: {v}</span>)}
           </div>
+          {Object.keys(d.solicitudes.por_categoria_abiertas || {}).length > 0 && <>
+            <h3 style={{ marginTop: 16, marginBottom: 6 }}>Abiertas por categoría</h3>
+            <div className="fila peq">
+              {Object.entries(d.solicitudes.por_categoria_abiertas).sort((a, b) => b[1] - a[1])
+                .map(([k, v]) => <span key={k} className="estado en_tramite">{NOMBRES.categoriasSolicitud[k] || k}: {v}</span>)}
+            </div>
+          </>}
         </section>
       </div>
     </>

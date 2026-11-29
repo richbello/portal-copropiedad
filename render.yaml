@@ -34,6 +34,18 @@ services:
         value: "1"
       - key: CLAVE_MAESTRA      # para generar licencias en /licencias; se ve en Render > Environment
         generateValue: true
+      # Pagos en línea con Wompi: llaves en Wompi > Desarrolladores. Sin ellas, el pago en línea queda apagado.
+      - key: WOMPI_PUBLIC_KEY
+        sync: false
+      - key: WOMPI_INTEGRITY_SECRET
+        sync: false
+      - key: WOMPI_EVENTS_SECRET
+        sync: false
+      # WhatsApp Business (Cloud API de Meta). Opcional.
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_ID
+        sync: false
 
 
 databases:

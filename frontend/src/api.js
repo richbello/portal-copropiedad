@@ -74,7 +74,7 @@ export const NOMBRES = {
   estados: { radicada: 'Radicada', en_tramite: 'En trámite', respondida: 'Respondida', cerrada: 'Cerrada' },
   roles: {
     propietario: 'Propietario', residente: 'Residente', administrador: 'Administración', contador: 'Contador',
-    consejo: 'Consejo de administración', revisor_fiscal: 'Revisor fiscal',
+    consejo: 'Consejo de administración', revisor_fiscal: 'Revisor fiscal', porteria: 'Portería',
   },
   cargos: {
     administracion: 'Administración', extraordinaria: 'Extraordinaria', multa: 'Multa',
@@ -98,6 +98,25 @@ Object.assign(NOMBRES, {
     empleado_domestico: 'Empleado doméstico', otro: 'Otro',
   },
   especies: { perro: 'Perro', gato: 'Gato', otro: 'Otra' },
+  prioridades: { baja: 'Baja', normal: 'Normal', alta: 'Alta' },
+  canales: {
+    portal: 'Portal', porteria: 'Portería', whatsapp: 'WhatsApp', correo: 'Correo',
+    llamada: 'Llamada', presencial: 'Presencial',
+  },
+  lugares: {
+    apartamento: 'Dentro del apartamento', torre_comun: 'Pasillos o escaleras de la torre',
+    zona_comun: 'Zona común', parqueadero: 'Parqueadero', fachada_cubierta: 'Fachada o cubierta', otro: 'Otro',
+  },
+  categoriasSolicitud: {
+    agua_humedad: 'Agua y humedad', electrico: 'Eléctrico', ascensor: 'Ascensor',
+    puertas_citofonia: 'Puertas y citofonía', seguridad: 'Seguridad', aseo: 'Aseo', ruido: 'Ruido',
+    mascotas: 'Mascotas', convivencia: 'Convivencia', administrativo: 'Administrativo', otro: 'Otro',
+    sin_clasificar: 'Sin clasificar',
+  },
+  motivosCalificacion: {
+    rapida: 'Atención rápida', lenta: 'Atención lenta', bien_resuelta: 'Quedó bien resuelta',
+    mal_resuelta: 'No quedó resuelta', buena_atencion: 'Buen trato', mala_atencion: 'Mal trato',
+  },
   vehiculos: { carro: 'Carro', moto: 'Moto', bicicleta: 'Bicicleta' },
 })
 

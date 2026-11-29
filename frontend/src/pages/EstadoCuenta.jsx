@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { fecha, NOMBRES, pesos } from '../api'
 import { Aviso, Encabezado, useDatos, useSesion } from '../App'
 import Recibo from './Recibo'
+import { PagarEnLinea } from './Pagos'
 
 export default function EstadoCuenta() {
   const { usuario } = useSesion()
@@ -24,6 +25,7 @@ export default function EstadoCuenta() {
       <Aviso>{error}</Aviso>
       {ec && <>
         <Recibo ec={ec} />
+        <PagarEnLinea unidadId={unidad} saldo={Number(ec.saldo)} />
         {ec.pendientes.length > 0 && (
           <section className="panel" style={{ marginTop: 16 }}>
             <h2>Qué está pendiente</h2>

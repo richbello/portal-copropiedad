@@ -447,3 +447,20 @@ label.casilla input { width: 20px; height: 20px; }
 .franja-prueba .fila { gap: 8px; }
 .franja-prueba button, .franja-prueba .boton { padding: 7px 12px; font-size: .85rem; }
 .franja-error { color: var(--rojo); }
+
+/* Gestión de solicitudes */
+label.casilla:has(.ayuda) { align-items: flex-start; }
+label.casilla .ayuda { display: block; }
+.etiqueta { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; white-space: nowrap; }
+.etiqueta.emergencia, .etiqueta.prioridad-alta { background: var(--rojo-claro); color: var(--rojo); }
+.etiqueta.prioridad-baja { background: var(--linea); color: var(--tinta-suave); }
+.etiqueta.garantia { background: var(--azul-claro); color: var(--azul); }
+.etiqueta.reabierta { background: var(--ocre-claro); color: var(--ocre); }
+.mensaje.interna { background: var(--ocre-claro); border: 1px dashed var(--ocre); }
+form.modo-interno { border: 1px dashed var(--ocre); }
+.chip { background: var(--superficie); color: var(--tinta); border: 1px solid var(--linea); border-radius: 999px; padding: 4px 12px; font-weight: 400; }
+.chip.activo { background: var(--verde-claro); border-color: var(--verde); color: var(--verde); font-weight: 700; }
+.estrellas { display: inline-flex; gap: 2px; line-height: 1; }
+.estrellas > * { color: var(--linea); background: none; border: none; padding: 0 2px; min-height: 0; }
+.estrellas .llena { color: var(--ocre); }
+.estrellas button { cursor: pointer; }
