@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal de Copropiedad · Demostración · X_IRIN Technologies</title>
+<meta name="description" content="Demostración del Portal de Copropiedad de X_IRIN Technologies SAS: cartera, asambleas, PQRS, comunicados y portería para conjuntos residenciales.">
+<style>
+  :root { --azul:#0B1F3A; --celeste:#0A86E0; --claro:#E8F0F8; --tinta:#1E293B; --gris:#64748B; --verde:#15803D; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--tinta); background:#F6F9FC; line-height:1.5; }
+  header { background:var(--azul); color:#fff; padding:28px 20px 34px; }
+  .ancho { max-width:760px; margin:0 auto; }
+  .marca { font-weight:800; letter-spacing:.12em; font-size:1.5rem; }
+  .marca small { display:block; font-weight:600; letter-spacing:.3em; font-size:.68rem; opacity:.8; margin-top:2px; }
+  h1 { font-size:1.75rem; line-height:1.2; margin:22px 0 8px; }
+  header p { margin:0; opacity:.85; }
+  main { padding:22px 20px 40px; }
+  .tarjeta { background:#fff; border:1px solid #DCE6F0; border-radius:14px; padding:22px; margin-bottom:16px; box-shadow:0 4px 18px rgba(11,31,58,.06); }
+  .estado { display:flex; align-items:center; gap:10px; color:var(--gris); font-size:.95rem; margin-bottom:14px; }
+  .punto { width:10px; height:10px; border-radius:50%; background:#F59E0B; flex-shrink:0; animation:latido 1.2s infinite ease-in-out; }
+  .listo .punto { background:var(--verde); animation:none; }
+  .listo { color:var(--verde); font-weight:600; }
+  @keyframes latido { 50% { opacity:.3; } }
+  .boton { display:block; text-align:center; background:var(--celeste); color:#fff; font-weight:700; font-size:1.1rem; text-decoration:none; padding:16px; border-radius:12px; }
+  .boton[aria-disabled="true"] { background:#94A3B8; pointer-events:none; }
+  table { width:100%; border-collapse:collapse; margin-top:6px; }
+  td { padding:10px 4px; border-bottom:1px solid #EEF2F7; vertical-align:top; }
+  td:first-child { font-weight:700; color:var(--azul); white-space:nowrap; padding-right:12px; }
+  code { background:var(--claro); padding:2px 6px; border-radius:6px; font-size:.86rem; white-space:nowrap; }
+  @media (max-width:480px) { tr { display:block; border-bottom:1px solid #EEF2F7; padding:8px 0; } td { display:block; border:none; padding:2px 4px; } }
+  .clave { margin-top:12px; font-size:.95rem; }
+  ul { padding-left:20px; margin:8px 0 0; }
+  li { margin:4px 0; }
+  h2 { font-size:1.15rem; margin:0 0 6px; color:var(--azul); }
+  footer { text-align:center; color:var(--gris); font-size:.82rem; padding:0 20px 30px; }
+  footer a { color:var(--celeste); }
+</style>
+</head>
+<body>
+<header>
+  <div class="ancho">
+    <div class="marca">X_IRIN<small>TECHNOLOGIES SAS</small></div>
+    <h1>Portal de Copropiedad</h1>
+    <p>Demostración con datos ficticios. Recórralo como administración, propietario o portería.</p>
+  </div>
+</header>
+<main class="ancho">
+  <section class="tarjeta">
+    <div id="estado" class="estado" role="status"><span class="punto"></span><span id="estado-texto">Preparando la demostración… tarda menos de un minuto la primera vez.</span></div>
+    <a id="entrar" class="boton" href="https://portal-demo-copropiedad.onrender.com" aria-disabled="true">Entrar a la demostración</a>
+    <table aria-label="Usuarios de prueba">
+      <tr><td>Administración</td><td><code>admin@conjunto.co</code></td></tr>
+      <tr><td>Propietario</td><td><code>propietario@conjunto.co</code></td></tr>
+      <tr><td>Portería</td><td><code>porteria@conjunto.co</code></td></tr>
+    </table>
+    <p class="clave">Clave para los tres: <code>Demo2026*</code></p>
+  </section>
+  <section class="tarjeta">
+    <h2>Qué puede probar</h2>
+    <ul>
+      <li><strong>Cartera:</strong> estado de cuenta por unidad, intereses de mora con tope legal y paz y salvo en PDF.</li>
+      <li><strong>Pagos en línea:</strong> PSE, Nequi o tarjeta (en la demostración el pago es simulado).</li>
+      <li><strong>Asambleas:</strong> asistencia, poderes, quórum en vivo y votación por coeficiente.</li>
+      <li><strong>PQRS:</strong> radicado, plazos en días hábiles, responsables y calificación del servicio.</li>
+      <li><strong>Comunicados</strong> por torre con confirmación de lectura, y <strong>portería</strong> con visitas y paquetes.</li>
+    </ul>
+  </section>
+</main>
+<footer>
+  Creado por X_Irin Technologies SAS · NIT 902128544-8 · © <span id="anio">2026</span> Derechos reservados<br>
+  +57 320 830 3847 · <a href="mailto:gerencia@xirintech.com">gerencia@xirintech.com</a> ·
+  <a href="https://wa.me/573208303847?text=Hola%2C%20vi%20la%20demostraci%C3%B3n%20del%20Portal%20de%20Copropiedad%20y%20quiero%20m%C3%A1s%20informaci%C3%B3n.">Escríbanos por WhatsApp</a>
+</footer>
+<script>
+  // El portal de demostración se duerme cuando nadie lo usa. Esta página (que abre al instante)
+  // lo despierta en segundo plano y activa el botón cuando ya responde.
+  document.getElementById('anio').textContent = new Date().getFullYear();
+  var PORTAL = 'https://portal-demo-copropiedad.onrender.com';
+  var boton = document.getElementById('entrar');
+  var estado = document.getElementById('estado');
+  var texto = document.getElementById('estado-texto');
+  var listo = false;
+  function activar(mensaje) {
+    if (listo) return;
+    listo = true;
+    boton.removeAttribute('aria-disabled');
+    estado.classList.add('listo');
+    texto.textContent = mensaje;
+  }
+  function despertar(intento) {
+    if (listo) return;
+    fetch(PORTAL + '/api/salud', { mode: 'no-cors', cache: 'no-store' })
+      .then(function () { activar('La demostración está lista.'); })
+      .catch(function () { if (intento < 6) setTimeout(function () { despertar(intento + 1); }, 5000); });
+  }
+  despertar(1);
+  // Por si el navegador bloquea la consulta: después de 75 segundos el botón se activa igual
+  setTimeout(function () { activar('Ya puede entrar a la demostración.'); }, 75000);
+</script>
+</body>
+</html>
