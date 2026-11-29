@@ -1,0 +1,32 @@
+# Blueprint del PORTAL DE DEMOSTRACIÓN (datos ficticios, separado del portal real de Avellana).
+# En Render: New > Blueprint > repo richbello/portal-copropiedad > Blueprint Path: render-demo.yaml > Apply.
+#
+# - Usa SQLite dentro del contenedor: cada vez que el servicio se reinicia o se despierta, arranca con
+#   los datos de demostración recién cargados (nada de lo que hagan los visitantes queda guardado).
+# - Usuarios de prueba con clave Demo2026* (admin, propietario, portería, contador, consejo, residente).
+# - Los pagos en línea funcionan con la pasarela simulada: no mueven dinero.
+# - Plan gratuito: el servicio se duerme tras unos minutos sin visitas y tarda unos segundos en despertar.
+services:
+  - type: web
+    name: portal-demo-copropiedad
+    runtime: docker
+    plan: free
+    region: oregon
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /api/salud
+    envVars:
+      - key: MODO_DEMO
+        value: "1"
+      - key: DEMO_CON_CLAVE
+        value: "1"
+      - key: PAGOS_SIMULADOS
+        value: "1"
+      - key: NOMBRE_CONJUNTO
+        value: "Conjunto Demo Ciudad Verde"
+      - key: TOKEN_MINUTOS
+        value: "480"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CLAVE_MAESTRA      # para generar licencias de prueba en /licencias
+        generateValue: true

@@ -68,9 +68,10 @@ export default function App() {
   if (cargando || !salud) return <div className="vacio">Cargando…</div>
   if (salud.licencias && window.location.pathname === '/licencias') return <GenerarLicencia salud={salud} conjunto={conjunto} />
   if (!usuario) {
-    if (salud.demo || (salud.licencias && conLicencia))
-      return <LoginDemo onIngreso={ingresar} salud={salud} conjunto={conjunto} onUsuarioClave={salud.demo ? null : () => setConLicencia(false)} />
-    return <Login onIngreso={ingresar} conjunto={conjunto} onLicencia={salud.licencias ? () => setConLicencia(true) : null} />
+    const soloLicencia = salud.demo && !salud.con_clave
+    if (soloLicencia || (salud.licencias && conLicencia))
+      return <LoginDemo onIngreso={ingresar} salud={salud} conjunto={conjunto} onUsuarioClave={soloLicencia ? null : () => setConLicencia(false)} />
+    return <Login onIngreso={ingresar} conjunto={conjunto} onLicencia={salud.licencias ? () => setConLicencia(true) : null} usuariosDemo={salud.con_clave} />
   }
   if (usuario.debe_cambiar_password || !usuario.acepto_tratamiento_datos)
     return <PrimerIngreso usuario={usuario} onListo={recargar} onSalir={salir} />

@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from .. import licencias, models
 from ..config import (CLAVE_MAESTRA, DIAS_LICENCIA, MAX_INTENTOS_LOGIN, MINUTOS_BLOQUEO,
-                      MODO_DEMO, PERMITIR_LICENCIAS)
+                      MODO_DEMO, PERMITIR_LICENCIAS, DEMO_CON_CLAVE)
 from ..db import get_db
 from ..security import (auditar, crear_token, hash_password, usuario_actual,
                         validar_fortaleza, verificar_password)
@@ -52,7 +52,7 @@ class GenerarLicenciaIn(BaseModel):
 
 @router.post("/login")
 def login(datos: LoginIn, request: Request, db: Session = Depends(get_db)):
-    if MODO_DEMO:
+    if MODO_DEMO and not DEMO_CON_CLAVE:
         raise HTTPException(403, "Este es el portal de demostración: ingrese con su código de licencia de prueba.")
     email = datos.email.strip().lower()
     u = db.scalar(select(models.Usuario).where(func.lower(models.Usuario.email) == email))
