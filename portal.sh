@@ -42,8 +42,14 @@ compilar() {
   (cd "$FRONT" && npm run build --silent) && verde "Frontend compilado en frontend/dist"
 }
 
+# Compila si no existe frontend/dist o si las pantallas cambiaron después de la última compilación
+front_desactualizado() {
+  [ ! -f "$FRONT/dist/index.html" ] && return 0
+  [ -n "$(find "$FRONT/src" "$FRONT/index.html" -newer "$FRONT/dist/index.html" -type f 2>/dev/null | head -1)" ]
+}
+
 iniciar() {
-  [ -d "$FRONT/dist" ] || compilar
+  front_desactualizado && compilar
   [ -f "$BACK/copropiedad.db" ] || [ -n "${DATABASE_URL:-}" ] || demo
   verde "Portal en http://localhost:$PUERTO   (Ctrl+C para detener)"
   [ -n "${CODESPACE_NAME:-}" ] && verde "En Codespaces: https://${CODESPACE_NAME}-${PUERTO}.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
@@ -51,7 +57,7 @@ iniciar() {
 }
 
 red() {
-  [ -d "$FRONT/dist" ] || compilar
+  front_desactualizado && compilar
   verde "Portal visible en su red WiFi. Abra en el celular (mismo WiFi):"
   for ip in $(hostname -I 2>/dev/null || ipconfig getifaddr en0 2>/dev/null); do verde "   http://$ip:$PUERTO"; done
   cd "$BACK" && exec "$PY" -m uvicorn app.main:app --host 0.0.0.0 --port "$PUERTO"

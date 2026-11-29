@@ -74,7 +74,7 @@ export const NOMBRES = {
   estados: { radicada: 'Radicada', en_tramite: 'En trámite', respondida: 'Respondida', cerrada: 'Cerrada' },
   roles: {
     propietario: 'Propietario', residente: 'Residente', administrador: 'Administración', contador: 'Contador',
-    consejo: 'Consejo de administración', revisor_fiscal: 'Revisor fiscal',
+    consejo: 'Consejo de administración', revisor_fiscal: 'Revisor fiscal', porteria: 'Portería',
   },
   cargos: {
     administracion: 'Administración', extraordinaria: 'Extraordinaria', multa: 'Multa',

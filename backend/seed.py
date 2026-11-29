@@ -225,6 +225,30 @@ def main():
 
     demo_comunidad.cargar(db, admin, unidades, propietarios)
 
+    # Portería, comunicados y asamblea de ejemplo
+    portero = usuario("porteria@conjunto.co", "Portería (turno día)", "porteria")
+    db.add(models.Visita(unidad_id=unidades[0].id, tipo="visitante", nombre="Andrés Ramírez (hermano)",
+                         fecha_esperada=hoy, autorizada_por=p0.id, nota="Llega en la tarde"))
+    db.add(models.Visita(unidad_id=unidades[3].id, tipo="domicilio", nombre="Rappi", estado="adentro",
+                         fecha_esperada=hoy, ingreso=datetime.now() - timedelta(minutes=10), registrada_por=portero.id))
+    db.add(models.Paquete(unidad_id=unidades[0].id, empresa="Servientrega", descripcion="Caja mediana",
+                          recibido_por=portero.id, recibido=datetime.now() - timedelta(hours=2)))
+    db.add(models.Comunicado(tipo="mantenimiento", titulo="Lavado de tanques el sábado",
+                             cuerpo="El sábado de 8:00 a. m. a 2:00 p. m. no habrá agua en ninguna torre por el "
+                                    "lavado semestral de tanques. Recomendamos almacenar agua el viernes.",
+                             vigente_hasta=hoy + timedelta(days=6), creado_por=admin.id,
+                             publicado=datetime.now() - timedelta(days=1)))
+    db.add(models.Comunicado(tipo="circular", titulo="Uso de parqueaderos de visitantes - Torre 1",
+                             cuerpo="Recordamos que los parqueaderos de visitantes de la Torre 1 son solo para "
+                                    "visitantes y por máximo 4 horas.", torre=unidades[0].torre, creado_por=admin.id,
+                             publicado=datetime.now() - timedelta(days=3)))
+    db.add(models.Asamblea(titulo="Asamblea general ordinaria 2027", tipo="ordinaria",
+                           fecha=datetime.combine(hoy + timedelta(days=20), datetime.min.time()).replace(hour=9),
+                           lugar="Salón comunal y enlace virtual",
+                           orden_del_dia="1. Verificación del quórum\n2. Elección de presidente y secretario\n"
+                                         "3. Informe de gestión\n4. Aprobación del presupuesto 2027\n"
+                                         "5. Elección del consejo de administración", creado_por=admin.id))
+
     db.add(models.Notificacion(usuario_id=p0.id, titulo="Bienvenido al portal",
                                texto="Desde aquí puede consultar su estado de cuenta y radicar solicitudes.",
                                enlace="/"))
@@ -233,7 +257,7 @@ def main():
     print("Base de datos de demostración creada.")
     print(f"Clave para todos los usuarios demo: {CLAVE_DEMO}")
     print("  admin@conjunto.co · contador@conjunto.co · consejo@conjunto.co · revisor@conjunto.co")
-    print("  propietario@conjunto.co · residente@conjunto.co")
+    print("  propietario@conjunto.co · residente@conjunto.co · porteria@conjunto.co")
 
 
 if __name__ == "__main__":

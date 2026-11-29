@@ -12,7 +12,8 @@ from .config import (CORS_ORIGINS, DIAS_LICENCIA, LICENCIA_SOLO_CONSULTA, MODO_D
 from contextlib import asynccontextmanager
 
 from .db import actualizar_esquema
-from .routers import admin, auth, clasificados, comunidad, cuentas, documentos, solicitudes
+from .routers import (admin, asambleas, auth, clasificados, comunicados, comunidad, cuentas, documentos, pagos,
+                      porteria, solicitudes)
 from .vencimientos import iniciar_revision_periodica
 
 logging.basicConfig(level=logging.INFO)
@@ -55,7 +56,7 @@ async def cabeceras_seguridad(request, call_next):
 
 
 for r in (auth.router, cuentas.router, solicitudes.router, documentos.router, comunidad.router,
-          clasificados.router, admin.router):
+          clasificados.router, admin.router, porteria.router, comunicados.router, asambleas.router, pagos.router):
     app.include_router(r)
 
 

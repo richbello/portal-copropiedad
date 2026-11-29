@@ -27,6 +27,10 @@ import AdminCenso from './pages/AdminCenso'
 import AdminParqueaderos from './pages/AdminParqueaderos'
 import AdminVencimientos from './pages/AdminVencimientos'
 import Clasificados from './pages/Clasificados'
+import Porteria from './pages/Porteria'
+import Comunicados, { ComunicadoDetalle } from './pages/Comunicados'
+import Asambleas, { AsambleaDetalle } from './pages/Asambleas'
+import { PagoResultado, PagoSimulado } from './pages/Pagos'
 
 const SesionCtx = createContext(null)
 export const useSesion = () => useContext(SesionCtx)
@@ -75,7 +79,14 @@ export default function App() {
     <SesionCtx.Provider value={{ usuario, recargar, salir, conjunto, salud, ingresar }}>
       <Marco>
         <Routes>
-          <Route path="/" element={esLecturaGlobal(usuario) ? <AdminTablero /> : <Inicio />} />
+          <Route path="/" element={esLecturaGlobal(usuario) ? <AdminTablero /> : usuario.rol === 'porteria' ? <Porteria /> : <Inicio />} />
+          <Route path="/porteria" element={<Porteria />} />
+          <Route path="/comunicados" element={<Comunicados />} />
+          <Route path="/comunicados/:id" element={<ComunicadoDetalle />} />
+          <Route path="/asambleas" element={<Asambleas />} />
+          <Route path="/asambleas/:id" element={<AsambleaDetalle />} />
+          <Route path="/pagos/resultado" element={<PagoResultado />} />
+          <Route path="/pagos/simulado/:referencia" element={<PagoSimulado />} />
           <Route path="/estado-cuenta" element={<EstadoCuenta />} />
           <Route path="/solicitudes" element={<Solicitudes />} />
           <Route path="/solicitudes/nueva" element={<NuevaSolicitud />} />
@@ -116,10 +127,18 @@ function Marco({ children }) {
 
   const global = esLecturaGlobal(usuario)
   const gestion = esGestion(usuario)
+  const portero = usuario.rol === 'porteria'
   const unidades = usuario.unidades.map(u => u.etiqueta).join(', ')
+  const [comunicadosSinLeer, setComunicadosSinLeer] = useState(0)
+  useEffect(() => {
+    if (global || portero) return
+    api.get('/api/comunicados/sin-leer').then(r => setComunicadosSinLeer(r.total)).catch(() => {})
+  }, [loc.pathname, global, portero])
 
   // Accesos de la barra inferior en el celular: lo que más se usa según el rol
-  const atajos = global
+  const atajos = portero
+    ? [['/', 'Portería', 'unidad'], ['/comunicados', 'Comunicados', 'campana'], ['/solicitudes', 'Solicitudes', 'solicitudes']]
+    : global
     ? [['/', 'Tablero', 'inicio'], ['/solicitudes', 'Solicitudes', 'solicitudes'], ['/admin/censo', 'Censo', 'unidad'], ['/calendario', 'Calendario', 'calendario']]
     : [['/', 'Inicio', 'inicio'], ['/mi-unidad', 'Mi unidad', 'unidad'], ['/calendario', 'Calendario', 'calendario'], ['/solicitudes', 'Solicitudes', 'solicitudes']]
 
@@ -138,19 +157,22 @@ function Marco({ children }) {
       {abierto && <div className="velo" onClick={() => setAbierto(false)} aria-hidden="true" />}
       <aside className={'lateral' + (abierto ? ' abierto' : '')}>
         <div className="fila" style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-          <div className="marca">{conjunto}<small>{global ? NOMBRES.roles[usuario.rol] : unidades}</small></div>
+          <div className="marca">{conjunto}<small>{global || portero ? NOMBRES.roles[usuario.rol] : unidades}</small></div>
           {abierto && <button className="cerrar-menu" onClick={() => setAbierto(false)} aria-label="Cerrar menú"><Icono n="cerrar" /></button>}
         </div>
         <nav className="nav">
-          <NavLink to="/" end>{global ? 'Tablero' : 'Inicio'}</NavLink>
-          {!global && <NavLink to="/estado-cuenta">Estado de cuenta</NavLink>}
-          {!global && <NavLink to="/mi-unidad">Mi unidad</NavLink>}
+          {portero ? <NavLink to="/" end>Portería</NavLink> : <NavLink to="/" end>{global ? 'Tablero' : 'Inicio'}</NavLink>}
+          {!global && !portero && <NavLink to="/estado-cuenta">Estado de cuenta</NavLink>}
+          {!global && !portero && <NavLink to="/mi-unidad">Mi unidad</NavLink>}
+          <NavLink to="/comunicados">Comunicados {comunicadosSinLeer > 0 && <span className="punto">{comunicadosSinLeer}</span>}</NavLink>
+          {!portero && <NavLink to="/asambleas">Asambleas</NavLink>}
+          {(gestion || (!global && !portero)) && <NavLink to="/porteria">Portería{gestion ? '' : ' y paquetes'}</NavLink>}
           <NavLink to="/calendario">Calendario</NavLink>
           <NavLink to="/solicitudes">Solicitudes</NavLink>
-          <NavLink to="/clasificados">Negocios y clasificados</NavLink>
+          {!portero && <NavLink to="/clasificados">Negocios y clasificados</NavLink>}
           <NavLink to="/manual">Manual de convivencia</NavLink>
           <NavLink to="/documentos">Documentos</NavLink>
-          <NavLink to="/presupuesto">Presupuesto y gastos</NavLink>
+          {!portero && <NavLink to="/presupuesto">Presupuesto y gastos</NavLink>}
           <NavLink to="/notificaciones">Notificaciones {sinLeer > 0 && <span className="punto">{sinLeer}</span>}</NavLink>
           {global && <>
             <div className="nav-grupo">Administración</div>
