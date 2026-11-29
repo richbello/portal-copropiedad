@@ -3,6 +3,7 @@ import { NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { api, esGestion, esLecturaGlobal, getToken, NOMBRES, setToken } from './api'
 import { URL_VERDE360, vieneDeVerde360 } from './verde360'
 import Login from './pages/Login'
+import { Credito } from './credito'
 import LoginDemo from './pages/LoginDemo'
 import GenerarLicencia from './pages/GenerarLicencia'
 import { diasRestantes, enlaceWhatsApp, fechaCorta, guardarLicencia, licenciaGuardada, licenciaEnEnlace } from './licencia'
@@ -192,6 +193,7 @@ function Marco({ children }) {
           <div style={{ opacity: 0.75 }}>{usuario.email}</div>
           <button onClick={salir}>Cerrar sesión</button>
         </div>
+        <Credito estilo={{ color: '#eef5f1', opacity: 0.7, padding: '10px 10px 0' }} />
       </aside>
       <main className="contenido">{salud?.licencias && <FranjaPrueba />}{children}</main>
     </div>

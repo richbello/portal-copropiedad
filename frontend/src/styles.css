@@ -475,3 +475,5 @@ form.modo-interno { border: 1px dashed var(--ocre); }
   :root:not([data-theme="light"]) .estrellas button:not(.secundario):not(.texto) { color: var(--linea); }
   :root:not([data-theme="light"]) .estrellas button.llena:not(.secundario):not(.texto) { color: var(--ocre); }
 }
+
+.credito { font-size: 0.72rem; color: var(--tinta-suave); text-align: center; margin: 4px 0 0; line-height: 1.35; }
