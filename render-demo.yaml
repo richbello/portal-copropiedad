@@ -3,7 +3,7 @@
 #
 # - Usa SQLite dentro del contenedor: cada vez que el servicio se reinicia o se despierta, arranca con
 #   los datos de demostración recién cargados (nada de lo que hagan los visitantes queda guardado).
-# - Usuarios de prueba con clave Demo2026* (admin, propietario, portería, contador, consejo, residente).
+# - Usuarios de prueba con clave Demo2026*: administración, propietario y portería.
 # - Los pagos en línea funcionan con la pasarela simulada: no mueven dinero.
 # - Plan gratuito: el servicio se duerme tras unos minutos sin visitas y tarda unos segundos en despertar.
 services:

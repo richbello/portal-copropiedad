@@ -2,8 +2,7 @@ import { useState } from 'react'
 import { api } from '../api'
 import { URL_VERDE360, vieneDeVerde360 } from '../verde360'
 
-const DEMO = [['admin@conjunto.co', 'Administración'], ['propietario@conjunto.co', 'Propietario'], ['porteria@conjunto.co', 'Portería'],
-  ['contador@conjunto.co', 'Contador'], ['consejo@conjunto.co', 'Consejo'], ['residente@conjunto.co', 'Residente']]
+const DEMO = [['admin@conjunto.co', 'Administración'], ['propietario@conjunto.co', 'Propietario'], ['porteria@conjunto.co', 'Portería']]
 
 export default function Login({ onIngreso, conjunto, onLicencia, usuariosDemo }) {
   const [email, setEmail] = useState('')
