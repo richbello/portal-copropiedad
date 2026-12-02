@@ -5,6 +5,15 @@ import { URL_VERDE360, vieneDeVerde360 } from '../verde360'
 
 const DEMO = [['admin@conjunto.co', 'Administración'], ['propietario@conjunto.co', 'Propietario'], ['porteria@conjunto.co', 'Portería']]
 
+// Pide al navegador (Chrome, Edge) que ofrezca guardar la clave después de un ingreso correcto.
+export async function guardarEnNavegador(email, password, nombre) {
+  try {
+    if (window.PasswordCredential && navigator.credentials?.store) {
+      await navigator.credentials.store(new window.PasswordCredential({ id: email, password, name: nombre || email }))
+    }
+  } catch { /* el navegador no lo permite: no pasa nada */ }
+}
+
 export default function Login({ onIngreso, conjunto, onLicencia, usuariosDemo }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -17,6 +26,7 @@ export default function Login({ onIngreso, conjunto, onLicencia, usuariosDemo })
     setError(''); setEnviando(true)
     try {
       const r = await api.post('/api/auth/login', { email, password })
+      await guardarEnNavegador(email, password, r.usuario?.nombre)
       onIngreso(r.access_token, r.usuario)
     } catch (err) { setError(err.message) }
     setEnviando(false)
@@ -39,15 +49,15 @@ export default function Login({ onIngreso, conjunto, onLicencia, usuariosDemo })
         <p>Consulte su estado de cuenta, descargue su paz y salvo, radique solicitudes a la administración y revise en qué se gasta el presupuesto del conjunto.</p>
       </section>
       <section className="ingreso-form">
-        <form className="panel formulario" onSubmit={enviar}>
+        <form className="panel formulario" method="post" action="/" autoComplete="on" onSubmit={enviar}>
           {desdeVerde && <a className="volver-verde" href={URL_VERDE360}>← Volver a Verde360</a>}
           <h2>Ingresar</h2>
           {desdeVerde && <p className="peq suave" style={{ marginTop: 0 }}>Propietarios, residentes y administración ingresan con el mismo formulario. Cada quien ve lo que le corresponde según su usuario.</p>}
           <label>Correo electrónico
-            <input type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} />
+            <input type="email" id="email" name="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} />
           </label>
           <label>Contraseña
-            <input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} />
+            <input type="password" id="password" name="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} />
           </label>
           {error && <div className="aviso error" role="alert">{error}</div>}
           <button disabled={enviando}>{enviando ? 'Ingresando…' : 'Ingresar'}</button>
