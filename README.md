@@ -20,14 +20,14 @@ En Linux, Mac o Codespaces use `./portal.sh` con los mismos comandos.
 
 ## Publicar en internet (Render)
 
-El repositorio incluye `render.yaml`, que crea el portal, la base PostgreSQL y un disco para los archivos subidos.
+El repositorio incluye `render.yaml`, que crea el portal en el **plan gratis** de Render. La base PostgreSQL va en **Neon** (gratis, no vence) y los archivos subidos se guardan también en la base (`ARCHIVOS_EN_BD=1`), así que no se necesita disco pago. El plan gratis se duerme tras 15 minutos sin visitas y tarda cerca de un minuto en despertar: abra el portal un momento antes de una presentación.
 
-1. En [Render](https://dashboard.render.com): **New → Blueprint**, elija `richbello/portal-copropiedad` y pulse **Apply**. Esto se hace una sola vez.
-2. Cuando termine, el portal queda en `https://portal-avellana.onrender.com`.
-3. Desde PowerShell, cree el administrador y cargue el conjunto contra la base de Render. La *External Database URL* está en Render, en la base `portal-avellana-db`, sección **Connect**:
+1. En [Neon](https://neon.tech) cree un proyecto gratis (región AWS US West, Oregon) y copie la *connection string* (`postgresql://...neon.tech/neondb?sslmode=require`).
+2. En [Render](https://dashboard.render.com): **New → Blueprint**, elija `richbello/portal-copropiedad`, pegue la cadena de Neon en `DATABASE_URL` y pulse **Apply**.
+3. Cuando termine, el portal queda en `https://portal-avellana.onrender.com`. Cree el administrador y cargue el conjunto contra la base de Neon:
 
 ```powershell
-.\portal.ps1 nube conectar "postgresql://...render.com/copropiedad"
+.\portal.ps1 nube conectar "postgresql://...neon.tech/neondb?sslmode=require"
 .\portal.ps1 nube admin admin@avellana.co "Nombre del Administrador"
 .\portal.ps1 nube conjunto cargar-unidades --confirmar
 ```

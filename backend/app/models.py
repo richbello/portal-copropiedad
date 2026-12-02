@@ -2,7 +2,7 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from sqlalchemy import (Boolean, Date, DateTime, ForeignKey, Integer, Numeric,
+from sqlalchemy import (Boolean, Date, DateTime, ForeignKey, Integer, LargeBinary, Numeric,
                         String, Text, UniqueConstraint)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -537,3 +537,15 @@ class PagoEnLinea(Base):
     actualizado: Mapped[datetime | None] = mapped_column(DateTime)
 
     unidad: Mapped[Unidad] = relationship()
+
+
+class ArchivoGuardado(Base):
+    """Copia en la base de datos de cada archivo subido.
+
+    En hosting sin disco persistente (plan Free de Render) el disco se borra al reiniciar;
+    con ARCHIVOS_EN_BD=1 el archivo se recupera desde aquí cuando falta en disco.
+    """
+    __tablename__ = "archivos_guardados"
+    ruta: Mapped[str] = mapped_column(String(255), primary_key=True)
+    contenido: Mapped[bytes] = mapped_column(LargeBinary)
+    creado: Mapped[datetime] = mapped_column(DateTime, default=ahora)

@@ -27,6 +27,8 @@ TOKEN_MINUTOS = int(os.getenv("TOKEN_MINUTOS", "480"))
 UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", BASE_DIR / "uploads"))
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 MAX_UPLOAD_MB = 10
+# Guardar también los archivos subidos en la base de datos (para hosting sin disco persistente)
+ARCHIVOS_EN_BD = os.getenv("ARCHIVOS_EN_BD", "").lower() in ("1", "true", "si", "sí")
 EXTENSIONES_PERMITIDAS = {".pdf", ".jpg", ".jpeg", ".png", ".xlsx", ".docx"}
 
 # Bloqueo por intentos fallidos de login
